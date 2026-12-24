@@ -1,0 +1,110 @@
+<?php
+
+namespace App\Console\Commands;
+
+use App\Models\BusinessProfile;
+use Illuminate\Console\Command;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Validator;
+use Illuminate\Validation\Rule;
+
+class ImportSchemeDocument extends Command
+{
+    protected $signature = 'schemes:import {file : Reviewed text or Markdown with a JSON metadata header}';
+
+    protected $description = 'Import a reviewed scheme document and replace its indexed passages atomically';
+
+    public function handle(): int
+    {
+        $path = $this->argument('file');
+        if (! is_file($path) || ! is_readable($path) || filesize($path) > 32000) {
+            $this->error('Provide a readable scheme file of at most 32 KB.');
+
+            return self::FAILURE;
+        }
+
+        $contents = file_get_contents($path);
+        $parts = preg_split('/^---[ \t]*\r?$/m', trim((string) $contents), 3);
+        $metadata = json_decode(trim($parts[1] ?? ''), true);
+        if (($parts[0] ?? null) !== '' || ! isset($parts[2]) || ! is_array($metadata)) {
+            $this->error('Use a JSON metadata header enclosed by --- lines, followed by scheme sections.');
+
+            return self::FAILURE;
+        }
+
+        $validator = Validator::make($metadata, [
+            'slug' => ['required', 'string', 'max:80', 'regex:/\A[a-z0-9]+(?:-[a-z0-9]+)*\z/'],
+            'name' => ['required', 'string', 'max:255'],
+            'jurisdiction' => ['required', Rule::in(['central', 'state'])],
+            'state' => ['nullable', 'required_if:jurisdiction,state', 'prohibited_if:jurisdiction,central', Rule::in(BusinessProfile::STATES)],
+            'source_url' => ['required', 'string', 'max:1000', 'url:https', 'regex:~\Ahttps://(?:[a-z0-9-]+\.)+(?:gov|nic)\.in(?:/[^\s\\\\]*)?\z~i'],
+            'source_status' => ['required', Rule::in(['active', 'inactive', 'fixture'])],
+            'last_reviewed_on' => ['required', 'date_format:Y-m-d', 'before_or_equal:'.today('Asia/Kolkata')->toDateString()],
+            'valid_through' => ['nullable', 'date_format:Y-m-d'],
+            'revision' => ['required', 'string', 'max:64'],
+            'sectors' => ['sometimes', 'array', 'list', 'min:1'],
+            'sectors.*' => ['required', 'distinct', Rule::in(BusinessProfile::SECTORS)],
+            'requires_udyam' => ['sometimes', 'boolean'],
+        ]);
+        if ($validator->fails()) {
+            $this->error($validator->errors()->first());
+
+            return self::FAILURE;
+        }
+
+        $document = $validator->validated();
+        $sections = preg_split('/^## (Benefits|Eligibility|How to apply)[ \t]*\r?$/m', trim($parts[2]), -1, PREG_SPLIT_DELIM_CAPTURE);
+        $headings = ['Benefits' => 'benefits', 'Eligibility' => 'eligibility', 'How to apply' => 'apply'];
+        $passages = [];
+        if (trim(array_shift($sections)) !== '') {
+            $this->error('Begin the document body with a supported section heading.');
+
+            return self::FAILURE;
+        }
+        foreach (array_chunk($sections, 2) as [$heading, $body]) {
+            $body = trim(str_replace("\r\n", "\n", $body));
+            if (isset($passages[$heading]) || $body === '' || mb_strlen($body) > 2000 || preg_match('/^## /m', $body)) {
+                $this->error('Use unique supported headings with 1 to 2,000 characters of text per section.');
+
+                return self::FAILURE;
+            }
+            $passages[$heading] = ['stable_id' => $document['slug'].'.'.$headings[$heading], 'heading' => $heading, 'text' => $body];
+        }
+        if ($passages === [] || ($document['source_status'] === 'active' && ! isset($passages['Benefits']))) {
+            $this->error('A document must have passages, including a Benefits section for active schemes.');
+
+            return self::FAILURE;
+        }
+
+        $document += ['state' => null, 'valid_through' => null, 'sectors' => null, 'requires_udyam' => false];
+        $document['sectors'] = $document['sectors'] === null ? null : json_encode($document['sectors'], JSON_THROW_ON_ERROR);
+        ksort($document);
+        ksort($passages);
+        $document['content_hash'] = hash('sha256', json_encode([$document, $passages], JSON_THROW_ON_ERROR));
+
+        $changed = DB::transaction(function () use ($document, $passages) {
+            $documents = DB::table('scheme_documents');
+            // The unique slug serializes concurrent imports of the same document, including first imports.
+            $inserted = $documents->insertOrIgnore($document + ['created_at' => now(), 'updated_at' => now()]);
+            $row = $documents->where('slug', $document['slug'])->lockForUpdate()->first();
+            if (! $inserted && $row->content_hash === $document['content_hash']) {
+                return false;
+            }
+
+            if (! $inserted) {
+                DB::table('scheme_documents')->where('id', $row->id)->update($document + ['updated_at' => now()]);
+            }
+            DB::table('scheme_passages')->where('scheme_document_id', $row->id)->delete();
+            DB::table('scheme_passages')->insert(array_map(
+                fn (array $passage) => $passage + ['scheme_document_id' => $row->id],
+                array_values($passages),
+            ));
+
+            return true;
+        }, 3);
+
+        $this->info($changed ? 'Indexed '.$document['slug'].'.' : 'Document already indexed.');
+
+        return self::SUCCESS;
+    }
+}

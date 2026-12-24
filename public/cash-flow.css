@@ -1,0 +1,780 @@
+/* lato-300 - latin */
+@font-face {
+  font-display: swap; /* Check https://developer.mozilla.org/en-US/docs/Web/CSS/@font-face/font-display for other options. */
+  font-family: 'Lato';
+  font-style: normal;
+  font-weight: 300;
+  src: url('./fonts/lato-v25-latin-300.woff2') format('woff2'); /* Chrome 36+, Opera 23+, Firefox 39+, Safari 12+, iOS 10+ */
+}
+/* lato-regular - latin */
+@font-face {
+  font-display: swap; /* Check https://developer.mozilla.org/en-US/docs/Web/CSS/@font-face/font-display for other options. */
+  font-family: 'Lato';
+  font-style: normal;
+  font-weight: 400;
+  src: url('./fonts/lato-v25-latin-regular.woff2') format('woff2'); /* Chrome 36+, Opera 23+, Firefox 39+, Safari 12+, iOS 10+ */
+}
+/* lato-700 - latin */
+@font-face {
+  font-display: swap; /* Check https://developer.mozilla.org/en-US/docs/Web/CSS/@font-face/font-display for other options. */
+  font-family: 'Lato';
+  font-style: normal;
+  font-weight: 700;
+  src: url('./fonts/lato-v25-latin-700.woff2') format('woff2'); /* Chrome 36+, Opera 23+, Firefox 39+, Safari 12+, iOS 10+ */
+}
+/* lato-900 - latin */
+@font-face {
+  font-display: swap; /* Check https://developer.mozilla.org/en-US/docs/Web/CSS/@font-face/font-display for other options. */
+  font-family: 'Lato';
+  font-style: normal;
+  font-weight: 900;
+  src: url('./fonts/lato-v25-latin-900.woff2') format('woff2'); /* Chrome 36+, Opera 23+, Firefox 39+, Safari 12+, iOS 10+ */
+}
+
+/* yantramanav-300 - latin */
+@font-face {
+  font-display: swap; /* Check https://developer.mozilla.org/en-US/docs/Web/CSS/@font-face/font-display for other options. */
+  font-family: 'Yantramanav';
+  font-style: normal;
+  font-weight: 300;
+  src: url('./fonts/yantramanav-v15-latin-300.woff2') format('woff2'); /* Chrome 36+, Opera 23+, Firefox 39+, Safari 12+, iOS 10+ */
+}
+/* yantramanav-regular - latin */
+@font-face {
+  font-display: swap; /* Check https://developer.mozilla.org/en-US/docs/Web/CSS/@font-face/font-display for other options. */
+  font-family: 'Yantramanav';
+  font-style: normal;
+  font-weight: 400;
+  src: url('./fonts/yantramanav-v15-latin-regular.woff2') format('woff2'); /* Chrome 36+, Opera 23+, Firefox 39+, Safari 12+, iOS 10+ */
+}
+/* yantramanav-500 - latin */
+@font-face {
+  font-display: swap; /* Check https://developer.mozilla.org/en-US/docs/Web/CSS/@font-face/font-display for other options. */
+  font-family: 'Yantramanav';
+  font-style: normal;
+  font-weight: 500;
+  src: url('./fonts/yantramanav-v15-latin-500.woff2') format('woff2'); /* Chrome 36+, Opera 23+, Firefox 39+, Safari 12+, iOS 10+ */
+}
+/* yantramanav-700 - latin */
+@font-face {
+  font-display: swap; /* Check https://developer.mozilla.org/en-US/docs/Web/CSS/@font-face/font-display for other options. */
+  font-family: 'Yantramanav';
+  font-style: normal;
+  font-weight: 700;
+  src: url('./fonts/yantramanav-v15-latin-700.woff2') format('woff2'); /* Chrome 36+, Opera 23+, Firefox 39+, Safari 12+, iOS 10+ */
+}
+/* yantramanav-900 - latin */
+@font-face {
+  font-display: swap; /* Check https://developer.mozilla.org/en-US/docs/Web/CSS/@font-face/font-display for other options. */
+  font-family: 'Yantramanav';
+  font-style: normal;
+  font-weight: 900;
+  src: url('./fonts/yantramanav-v15-latin-900.woff2') format('woff2'); /* Chrome 36+, Opera 23+, Firefox 39+, Safari 12+, iOS 10+ */
+}
+
+
+:root {
+    color-scheme: light;
+    color: #172e2a;
+    background: radial-gradient(circle at 80% 8%, rgba(223, 36, 102, 0.02) 0,transparent 28%),#f8f6fb;
+    line-height: 1.5;
+    font-family: "Lato", sans-serif;
+}
+
+body {
+    margin: 0px;
+    padding: 0px;
+    background: none;
+}
+* {
+    box-sizing: border-box;
+}
+.wrap {
+    width: min(70rem, calc(100% - 2rem));
+    margin-inline: auto;
+}
+.masthead {
+    /* background: #df2466; */
+    background: linear-gradient(115deg, #2f1b56 0%, #4a195e 68%, #4a195e 100%);
+    color: #fff;
+    padding-block: 1rem;
+    font-weight: 700;
+}
+main {
+    padding-block: clamp(1.75rem, 5vw, 4rem);
+}
+h1 {
+    font-size: clamp(2rem, 5vw, 3.5rem);
+    letter-spacing: -0.04em;
+    line-height: 1.12;
+    margin: 0px 0px 5px 0px;
+    color: #2f1b56;
+    font-family: 'Yantramanav';
+}
+h2 {
+    font-size: 1.25rem;
+    margin: 0;
+    font-family: 'Yantramanav';
+}
+h3, h4, h5{font-family: 'Yantramanav';}
+.intro,
+.hint {
+    color: #455c55;
+}
+.intro {
+    max-width: 42rem;
+    margin: 0rem 0rem 1rem 0rem;
+}
+.hint {
+    margin: 0.5rem 0 1.25rem;
+}
+.layout {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.25rem;
+    align-items: start;
+}
+.card {
+    padding: clamp(1rem, 3vw, 1.75rem);
+    background: #fff;
+    border: 1px solid rgba(215, 157, 177, 0.38);
+    border-radius: 1rem;
+}
+.card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+}
+.field {
+    margin-block: 1rem;
+}
+.field label {
+    font-size: 0.8rem;
+}
+
+label {
+    display: block;
+    font-weight: 650;
+    margin-bottom: 0.3rem;
+}
+.input-wrap {
+    display: flex;
+    align-items: center;
+    border: 1px solid #ddd0d4;
+    border-radius: 0.5rem;
+}
+.input-wrap span {
+    padding-inline: 0.8rem;
+    color: #455c55;
+}
+.input-wrap:focus-within {
+  outline: 2px solid #df2466;
+    outline-offset: 2px;
+}
+input {
+    min-width: 0;
+    width: 100%;
+    padding: 0.65rem 0.7rem 0.65rem 0;
+    border: 0;
+    border-radius: inherit;
+    background: transparent;
+    font: inherit;
+    color: inherit;
+}
+input:focus {
+    outline: none;
+}
+.error {
+    color: #a72329;
+    margin: 0.3rem 0 0;
+}
+.input-wrap:has([aria-invalid="true"]) {
+    border-color: #a72329;
+}
+button {
+    font: inherit;
+    font-weight: 700;
+    border-radius: 0.5rem;
+    padding: 0.6rem 0.9rem;
+    cursor: pointer;
+}
+button:focus-visible {
+    outline: 2px solid #14654f;
+    outline-offset: 2px;
+}
+.primary {
+    width: 100%;
+    background: #df2466;
+    color: #fff;
+    border: 1px solid #df2466;
+    margin-top: 0.3rem;
+    transition: 0.3s ease-in-out;
+}
+.primary:hover {
+    background: #2f1b56;
+    border-color: #2f1b56;
+}
+.secondary {
+    background: #df2466;
+    color: #fff;
+    border: 1px solid #df2466;
+    transition: 0.3s ease-in-out;
+}
+.secondary:hover {
+    background: #2f1b56;
+    color: #fff;
+    border: 1px solid #2f1b56;
+}
+dl {
+    margin-block: 1rem 0;
+}
+dl div {
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.25rem 1rem;
+    padding: 0.8rem 0;
+    border-bottom: 1px solid #dce6e1;
+}
+dd {
+    margin: 0;
+    font-weight: 750;
+    font-variant-numeric: tabular-nums;
+}
+.analysis {
+    margin-top: 1.5rem;
+}
+.ai-text {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    margin-bottom: 0;
+}
+.card a:not(.btn):not(.secondary):not(.button-link) { color: #df2466;}
+a{color: #df2466;}
+#pdf::file-selector-button {
+    background-color: #df2466;
+    color: #ffffff;
+    border: none;
+    padding: 8px 15px;
+    border-radius: 5px;
+    font-family: 'Lato', sans-serif;
+    font-weight: 600;
+    cursor: pointer;
+    margin-right: 10px;
+}
+
+#pdf::file-selector-button:hover {
+    background-color: #fdb813;
+}
+
+@media (max-width: 48rem) {
+    .layout {
+        grid-template-columns: 1fr;
+    }
+}
+
+.navigation {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem 1.25rem;
+}
+.navigation a {
+    color: inherit;
+    font-weight: 600;
+}
+.navigation .navigation a{
+    white-space: nowrap;
+}
+.logo {
+    white-space: normal;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.logo .logo-icon{
+    background: rgba(223, 36, 102, 0.30);
+    color: #df2466;
+    min-width: 50px;
+    max-width: 50px;
+    height: 50px;
+    border-radius: 10px;
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+}
+.logo .logo-icon svg{
+    width: 40px;
+    height: 40px;
+}
+.logo .logo-ct{
+    display: inline-flex;
+    flex-direction: column;
+    gap: 5px;
+}
+.logo .logo-ct > div{
+    line-height: 100%;
+}
+.logo,
+.admin-brand {
+    color: #fff;
+    font-weight: 600;
+    font-size: 25px;
+    text-decoration: none;
+}
+
+.logo span{font-size: 12px;
+    display: block;color: #df2466;
+}
+
+
+.navigation .navigation a.register {
+    background: #df2466;
+    color: #fff;
+    text-decoration: none;
+    border: 1px solid #df2466;
+    border-radius: 0.5rem;
+    padding: 0.4rem 0.7rem;
+    cursor: pointer;
+}
+
+.nav-button {
+    color: inherit;
+    background: transparent;
+    border: 1px solid #b9d5c9;
+}
+.spaced {
+    margin-top: 1.5rem;
+}
+.narrow {
+    max-width: 40rem;margin-top: 25px;
+}
+.card-header a{color: #000;}
+.notice {
+    color: #df2466;
+    background: #deefe5;
+    border-radius: 0.5rem;
+    padding: 0.75rem 1rem;
+}
+.control {
+    width: 100%;
+    padding: 0.65rem 0.8rem;
+    border: 1px solid #82988d;
+    border-radius: 0.5rem;
+    font: inherit;
+    color: inherit;
+    background: #fff;
+}
+.control:focus-visible {
+    outline: 2px solid #14654f;
+    outline-offset: 2px;
+}
+.password-control {
+    position: relative;
+}
+.password-control:has(#password-toggle:not([hidden])) .control {
+    padding-inline-end: 3rem;
+}
+#password-toggle {
+    position: absolute;
+    inset-block: 2px;
+    inset-inline-end: 2px;
+    width: 2.75rem;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: #455c55;
+}
+#password-toggle:hover {
+    background: #edf6f1;
+}
+#password-toggle svg {
+    display: block;
+    margin: auto;
+}
+#password-toggle[aria-label="Show password"] .password-toggle-slash {
+    display: none;
+}
+.button-link {
+    display: inline-block;
+    font-weight: 700;
+    border-radius: 0.5rem;
+    padding: 0.6rem 0.9rem;
+    text-decoration: none;
+}
+.primary.button-link {
+    width: auto;
+}
+.month-list {
+    padding-left: 1.5rem;
+    margin-bottom: 0;
+}
+.month-list li {
+    padding-block: 0.4rem;
+}
+.month-list a {
+    color: #df2466;
+}
+.month-list::marker{background-color: #a72329!important;}
+
+.comparison-scroll {
+    overflow-x: auto;
+}
+.comparison-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+.comparison-table th a {
+    text-decoration: none;
+    color: inherit;
+}
+.comparison-table th,
+.comparison-table td {
+    padding: 0.7rem 0.6rem;
+    border-bottom: 1px solid #dce6e1;
+}
+.comparison-table th {
+    text-align: left;
+    color: #145d49;
+}
+.comparison-table thead th:not(:first-child),
+.comparison-table td {
+    text-align: right;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+}
+.comparison-table th[scope="rowgroup"] {
+    background: #edf6f1;
+}
+
+.scheme-form {
+    overflow-wrap: anywhere;
+}
+.scheme-form-section {
+    min-width: 0;
+    margin: 1.25rem 0 0;
+    padding: 1rem 0 0;
+    border: 0;
+    border-top: 1px solid #dce6e1;
+}
+.scheme-form-section h3,
+.scheme-form-section legend {
+    margin: 0;
+    font-size: 1.125rem;
+    font-weight: 700;
+}
+.scheme-form-section legend {
+    padding: 0 0.5rem 0 0;
+}
+.scheme-fields {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.75rem 1rem;
+    margin-top: 0.75rem;
+}
+.scheme-fields .field {
+    min-width: 0;
+    margin: 0;
+}
+/*.scheme-field-wide { grid-column: 1 / -1; }*/
+.scheme-page-fields {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.scheme-form .control[aria-invalid="true"] {
+    border-color: #a72329;
+}
+.scheme-hint {
+    margin: 0.4rem 0 0;
+}
+.scheme-filename {
+    overflow-wrap: anywhere;
+}
+.scheme-review-text {
+    display: block;
+    min-height: 20rem;
+    resize: vertical;
+    margin-top: 0.5rem;
+}
+.scheme-summary dd {
+    min-width: 0;
+}
+.scheme-summary-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.25rem;
+    margin-block: 1rem;
+}
+.scheme-form input[type="file"]::file-selector-button {
+    margin-inline-end: 0.5rem;
+    padding: 0.25rem 0.5rem;
+    border: 1px solid #bfd4c9;
+    border-radius: 0.35rem;
+    color: #145440;
+    background: #edf6f1;
+    font: inherit;
+    font-weight: 650;
+    cursor: pointer;
+}
+.scheme-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-top: 1.25rem;
+}
+.scheme-actions .primary {
+    width: auto;
+    margin: 0;
+}
+.cash-flow-form {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0px 12px;
+}
+.cash-flow-form .field:nth-of-type(1) {
+    grid-column: 1 / -1;
+}
+.cash-flow-form .primary {
+    grid-column: 1 / -1;
+}
+.card.results {
+    height: 100%;
+}
+.login-outer {
+    display: flex;
+    justify-content: center;
+}
+.login-outer .card {
+    width: 100%;
+    max-width: 480px;
+}
+.login-outer .card h1 {
+    font-size: 40px;
+}
+.login-outer .card p a {
+    color: #df2466;
+}
+
+@media (max-width: 48rem) {
+    .scheme-fields {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+body.admin-area {
+    margin: 0;
+    color: #222;
+    min-height: 100vh;
+}
+.admin-header {
+    background: linear-gradient(115deg, #2f1b56 0%, #4a195e 68%, #4a195e 100%);
+}
+.admin-header-inner,
+.admin-nav {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.5rem 1rem;
+}
+.admin-header-inner {
+    justify-content: space-between;
+    padding-block: 1rem;
+}
+
+.admin-brand {
+    color: #fff;
+    font-weight: 750;
+    text-decoration: none;
+}
+.admin-brand  span{display: block;font-size: 12px;
+    color: #fff;}
+.admin-nav a {
+    color: #fff;
+    text-decoration: underline;
+}
+.admin-area main {
+    padding-block: clamp(1.25rem, 4vw, 2.5rem);
+}
+.admin-area h1 {
+    font-size: clamp(1.75rem, 4vw, 2.5rem);
+}
+.admin-area .card {
+    border-color: #df2466;
+}
+.admin-area .hint {
+    color: #555;
+}
+.admin-search {
+    display: flex;
+    align-items: flex-end;
+    flex-wrap: wrap;
+    gap: 0.65rem;
+}
+.admin-search button + a {
+    color: #df2466;
+    display: inline-flex;
+    margin-bottom: 12px;
+    align-self: flex-end;
+}
+.admin-search > div {
+    flex: 0 1 26rem;
+    min-width: 0;
+}
+.admin-search .primary {
+    width: auto;
+    margin: 0;
+}
+.admin-search a {
+    align-self: center;
+}
+.admin-table-scroll {
+    overflow-x: auto;
+    margin-top: 1rem;
+}
+.admin-users-table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+}
+.admin-users-table th,
+.admin-users-table td {
+    padding: 0.65rem;
+    border-bottom: 1px solid #ddd;
+    vertical-align: middle;
+}
+.admin-users-table thead {
+    background: #f5f5f5;
+}
+.admin-users-table th,
+.admin-users-table td {
+    overflow-wrap: anywhere;
+}
+.admin-pagination {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-top: 1rem;
+}
+.admin-header .admin-header-inner .secondary {
+    background: #df2466;
+    color: #fff;
+    text-decoration: none;
+    border: 1px solid #df2466;
+    border-radius: 0.5rem;
+    padding: 0.4rem 0.7rem;
+    cursor: pointer;
+    transition: 0.3s ease-in-out;
+}
+.admin-header .admin-header-inner .secondary:hover{
+    background: rgba(223, 36, 102, 0.18);
+    border-color: #df2466;
+    color: #df2466;
+}
+.admin-area .card p a {
+    color: #df2466;
+}
+.admin-area h1 {
+    font-size: 32px;
+}
+.admin-nav .user-btn {
+   background: #df2466;
+    color: #fff;
+    text-decoration: none;
+    border: 1px solid #df2466;
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    border-radius: 0.5rem;
+    padding: 0.4rem 0.7rem;
+    min-width: 40px;
+    max-width: 40px;
+    cursor: pointer;
+    transition: 0.3s ease-in-out;
+}
+.admin-nav .user-btn:hover{
+    background: rgba(223, 36, 102, 0.18);
+    border-color: #df2466;
+    color: #df2466;
+}
+.scheme-summary-links a {
+    color: #df2466;
+}
+.scheme-summary dd a {
+    color: #fdb813;
+}
+
+@media (max-width: 767px) {
+    .navigation a.logo,
+    .admin-brand {
+        font-size: 16px;
+    }
+    .admin-header-inner,
+    .admin-nav {
+        gap: 0.5rem 0.5rem;
+    }
+}
+@media (max-width: 575px) {
+    .admin-header-inner {
+        flex-direction: column;
+    }
+    .admin-nav {
+        width: 100%;
+        justify-content: space-between;
+    }
+    .admin-nav .user-btn {
+        margin-left: auto;
+    }
+    .navigation {
+        gap: 0.5rem 1rem;
+    }
+}
+.admin-users-table .account-label {
+    display: none;
+}
+.admin-users-table td:nth-child(n + 3) {
+    white-space: nowrap;
+}
+@media (max-width: 48rem) {
+    .admin-users-table,
+    .admin-users-table tbody {
+        display: block;
+    }
+    .admin-users-table thead {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+    }
+    .admin-users-table tbody tr {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: 0.5rem;
+        padding-block: 1rem;
+        border-top: 1px solid #cfddd6;
+    }
+    .admin-users-table tbody th,
+    .admin-users-table tbody td {
+        padding: 0;
+        border: 0;
+    }
+    .admin-users-table tbody th {
+        font-size: 1.125rem;
+    }
+    .admin-users-table td:not(:last-child) {
+        display: grid;
+        grid-template-columns: min(40%, 9rem) minmax(0, 1fr);
+        gap: 0.5rem;
+        white-space: normal;
+    }
+    .admin-users-table .account-label {
+        display: block;
+        font-weight: 600;
+        color: #455c55;
+    }
+    .admin-users-table button {
+        width: 100%;
+    }
+}

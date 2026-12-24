@@ -1,0 +1,39 @@
+@props(['title'])
+<!doctype html>
+<html lang="en-IN">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{{ $title }} | MSME Financial Advisory</title>
+    <link rel="stylesheet" href="{{ asset('cash-flow.css') }}">
+    <script src="{{ asset('cash-flow.js') }}" defer></script>
+</head>
+<body>
+    <header class="masthead">
+        <div class="wrap navigation">
+            <a href="{{ route('cash-flow.show') }}">MSME Financial Advisory</a>
+            <nav aria-label="Account" class="navigation">
+                @auth
+                    <a href="{{ route('dashboard') }}">Dashboard</a>
+                    <a href="{{ route('months.index') }}">Monthly history</a>
+                    <a href="{{ route('schemes.show') }}">Find Government Schemes</a>
+                    <a href="{{ route('profile.edit') }}">Business profile</a>
+                    <form method="post" action="{{ route('logout') }}">
+                        @csrf
+                        <button type="submit" class="nav-button">Sign out</button>
+                    </form>
+                @else
+                    <a href="{{ route('login') }}">Sign in</a>
+                    <a href="{{ route('register') }}">Register</a>
+                @endauth
+            </nav>
+        </div>
+    </header>
+    <main class="wrap">
+        @if (session('status'))
+            <p class="notice" role="status">{{ session('status') }}</p>
+        @endif
+        {{ $slot }}
+    </main>
+</body>
+</html>

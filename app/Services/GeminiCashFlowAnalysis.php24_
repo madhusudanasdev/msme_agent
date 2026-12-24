@@ -1,0 +1,50 @@
+<?php
+
+namespace App\Services;
+
+class GeminiCashFlowAnalysis
+{
+    public function __construct(private GeminiClient $gemini) {}
+
+    public function explain(array $figures): ?string
+    {
+        $prompt = <<<'PROMPT'
+            Explain this month's cash flow for a small business owner in plain English.
+            Use one short paragraph followed by exactly two numbered, practical working capital suggestions tied to the figures.
+            The amounts are in INR. Treat outstanding invoices and bills as unpaid and separate from cash received and paid.
+            Use only the figures provided. Do not invent due dates, payment commitments, or other business details.
+            Return plain text without Markdown formatting.
+
+            PROMPT;
+
+        return $this->generate($prompt, $figures);
+    }
+
+    public function plan(array $figures, array $findings): ?string
+    {
+        $prompt = <<<'PROMPT'
+            Explain this month's cash flow for a small business owner in one short, plain-English paragraph.
+            Then give a working capital action plan with up to three numbered actions in priority order.
+            Use the findings in their given priority order. For each action, explain what to do and why it fits the month's figures.
+            If a closing cash shortfall and negative net cash flow are both present, explain both facts and combine any overlapping action.
+            If the checks found no issues, suggest one simple routine follow-up.
+            The amounts are in INR. Treat outstanding invoices and bills as unpaid and separate from cash received and paid.
+            Use only the figures and findings below. Do not invent due dates, payment promises, forecast figures, or other business details.
+            Return plain text without Markdown formatting.
+            PROMPT;
+
+        $findingsText = $findings === [] ? 'These checks found no issues for the month.' : '- '.implode("\n- ", $findings);
+
+        return $this->generate($prompt."\n\nFindings in priority order:\n".$findingsText."\n", $figures);
+    }
+
+    private function generate(string $prompt, array $figures): ?string
+    {
+        $lines = [];
+        foreach ($figures as $label => $amount) {
+            $lines[] = "$label: $amount";
+        }
+
+        return $this->gemini->generate($prompt."\n".implode("\n", $lines));
+    }
+}

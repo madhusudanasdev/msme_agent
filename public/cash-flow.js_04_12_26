@@ -1,0 +1,21 @@
+const sampleButton = document.querySelector('#load-sample');
+const amountInputs = document.querySelectorAll('#cash-flow-form input[data-sample]');
+
+if (sampleButton) sampleButton.hidden = false;
+sampleButton?.addEventListener('click', () => {
+    for (const input of amountInputs) {
+        input.value = input.dataset.sample;
+    }
+});
+
+const passwordToggle = document.querySelector('#password-toggle');
+const passwordInput = document.querySelector('#password');
+
+if (passwordToggle && passwordInput) {
+    passwordToggle.hidden = false;
+    passwordToggle.addEventListener('click', () => {
+        const showPassword = passwordInput.type === 'password';
+        passwordInput.type = showPassword ? 'text' : 'password';
+        passwordToggle.setAttribute('aria-label', showPassword ? 'Hide password' : 'Show password');
+    });
+}

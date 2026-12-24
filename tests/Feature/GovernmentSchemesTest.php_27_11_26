@@ -1,0 +1,315 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\User;
+use Illuminate\Foundation\Testing\DatabaseTransactions;
+use Illuminate\Http\Client\Request;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Http;
+use Tests\TestCase;
+
+class GovernmentSchemesTest extends TestCase
+{
+    use DatabaseTransactions;
+
+    private const API = 'https://api.groq.com/openai/v1/chat/completions';
+
+    private const OFFICIAL = 'https://zed.msme.gov.in/faqs';
+
+    private const CITATION = '〖2†L6-L10〗';
+
+    private const ZED = <<<'RESULT'
+        Scheme: MSME Sustainable (ZED) Certification
+        Benefit: ZED subsidises certification costs for manufacturing MSMEs.
+        Fit: Your profile lists manufacturing.
+        Check: Confirm MSME classification and valid Udyam registration. <b>Example</b>
+        Source: https://zed.msme.gov.in/faqs
+        RESULT;
+
+    public function test_search_requires_authentication_and_csrf(): void
+    {
+        Http::fake();
+        $this->get('/schemes')->assertRedirect('/login');
+        $this->post('/schemes/search')->assertRedirect('/login');
+
+        $this->actingAs($this->owner('owner'));
+        $this->app->instance('env', 'local');
+        $this->post('/schemes/search')->assertStatus(419);
+        Http::assertNothingSent();
+    }
+
+    public function test_opening_the_page_and_dashboard_makes_no_requests(): void
+    {
+        Http::fake();
+        $this->actingAs($this->owner('owner'))->get('/schemes')->assertOk()
+            ->assertSee('Search government subsidies')
+            ->assertDontSee('Potential match');
+        $this->get('/dashboard')->assertOk()->assertSee('Open scheme finder')
+            ->assertDontSee('Potential match');
+        Http::assertNothingSent();
+    }
+
+    public function test_search_uses_the_owners_saved_fields_and_renders_a_verified_benefit(): void
+    {
+        $benefit = 'ZED subsidises certification costs for manufacturing MSMEs.';
+        $text = str_replace($benefit, $benefit.' '.self::CITATION, self::ZED);
+        $this->fakeSearch([
+            self::API => Http::response($this->responseFixture($text)),
+            self::OFFICIAL => Http::response('<p>ZED subsidises <strong>certification costs</strong> for manufacturing MSMEs.</p>', 200, ['Content-Type' => 'text/html']),
+        ]);
+
+        $other = $this->owner('other');
+        $owner = $this->owner('owner', ['udyam_status' => 'Unsure']);
+        $this->actingAs($owner)->post('/schemes/search', [
+            'profile_id' => $other->businessProfile->id,
+            'user_id' => $other->id,
+            'state' => 'Kerala',
+            'udyam_status' => 'Registered',
+            'cash_received' => '123456789',
+        ])->assertOk()
+            ->assertSeeInOrder(['MSME Sustainable (ZED) Certification', 'Potential match', $benefit, 'Your profile lists manufacturing.', 'Confirm MSME classification'])
+            ->assertSee('<b>Example</b>')->assertDontSee('<b>Example</b>', false)
+            ->assertSee('href="'.self::OFFICIAL.'"', false)
+            ->assertSee('Official source (zed.msme.gov.in)')
+            ->assertDontSee(self::CITATION)
+            ->assertDontSee('fake-key');
+
+        Http::assertSentCount(2);
+        Http::assertSent(fn (Request $request) => $request->url() === self::OFFICIAL
+            && $request->method() === 'GET' && ! $request->hasHeader('Authorization'));
+        Http::assertSent(function (Request $request) {
+            if ($request->url() !== self::API) {
+                return false;
+            }
+            $body = json_decode($request->body(), true, flags: JSON_THROW_ON_ERROR);
+            $this->assertTrue($request->hasHeader('Authorization', 'Bearer fake-key'));
+            $this->assertSame([['type' => 'browser_search']], $body['tools']);
+            $this->assertSame('required', $body['tool_choice']);
+            $this->assertSame('openai/gpt-oss-20b', $body['model']);
+            $this->assertArrayNotHasKey('response_format', $body);
+            $this->assertSame('user', $body['messages'][1]['role']);
+            $prompt = $body['messages'][1]['content'];
+            $this->assertSame([
+                'state' => 'Maharashtra',
+                'sector' => 'Manufacturing',
+                'udyam_status' => 'Unknown',
+            ], json_decode($prompt, true, flags: JSON_THROW_ON_ERROR));
+            $this->assertStringNotContainsString('owner@example.test', $prompt);
+            $this->assertStringNotContainsString('Private business', $prompt);
+            $this->assertStringNotContainsString('123456789', $prompt);
+
+            return true;
+        });
+    }
+
+    public function test_non_government_source_is_omitted_without_fetching_it(): void
+    {
+        $text = str_replace(self::OFFICIAL, 'https://zed.msme.gov.in.example.test/faqs', self::ZED);
+        $this->fakeSearch([self::API => Http::response($this->responseFixture($text))]);
+
+        $this->actingAs($this->owner('owner'))->post('/schemes/search')->assertOk()
+            ->assertSee('The search found no subsidies with a supporting official source')
+            ->assertDontSee('MSME Sustainable (ZED) Certification');
+        Http::assertSentCount(1);
+    }
+
+    public function test_official_source_must_contain_the_claim_and_is_not_fetched_twice(): void
+    {
+        $unsupported = str_replace(
+            ['MSME Sustainable (ZED) Certification', 'ZED subsidises certification costs for manufacturing MSMEs.'],
+            ['Unsupported scheme', 'The scheme covers ₹50,000.'],
+            self::ZED,
+        );
+        $this->fakeSearch([
+            self::API => Http::response($this->responseFixture($unsupported."\n\n".self::ZED)),
+            self::OFFICIAL => Http::response('<p>ZED subsidises certification costs for manufacturing MSMEs.</p><script>The scheme covers ₹50,000.</script>', 200, ['Content-Type' => 'text/html']),
+        ]);
+
+        $this->actingAs($this->owner('owner'))->post('/schemes/search')->assertOk()
+            ->assertSee(self::OFFICIAL)->assertSee('Potential match')->assertDontSee('Unsupported scheme');
+        Http::assertSentCount(2);
+    }
+
+    public function test_formats_and_typography_do_not_bypass_or_prevent_source_validation(): void
+    {
+        $text = str_replace(
+            ['Scheme:', 'Benefit:', 'Fit:', 'Check:', 'Source:', 'ZED subsidises', self::OFFICIAL],
+            ['**Scheme:**', '**Benefit:**', '**Fit**:', '**Check:**', '**Source:**', 'ZED credit‑linked funding subsidises', '[Government source]('.self::OFFICIAL.') '.self::CITATION],
+            self::ZED,
+        );
+        $loan = str_replace(
+            ['MSME Sustainable (ZED) Certification', 'ZED subsidises certification costs for manufacturing MSMEs.'],
+            ['Soft loan', 'Seed-money assistance is provided as a soft loan or margin support.'],
+            self::ZED,
+        );
+        $this->fakeSearch([
+            self::API => Http::response($this->responseFixture($text."\n\n".$loan)),
+            self::OFFICIAL => Http::response('<p>ZED credit-linked funding subsidises certification costs for manufacturing MSMEs.</p><p>Seed-money assistance is provided as a soft loan or margin support.</p>', 200, ['Content-Type' => 'text/html']),
+        ]);
+
+        $this->actingAs($this->owner('owner'))->post('/schemes/search')->assertOk()
+            ->assertSee('Potential match')->assertSee(self::OFFICIAL)
+            ->assertDontSee(self::CITATION)->assertDontSee('Soft loan');
+        Http::assertSentCount(2);
+    }
+
+    public function test_malformed_output_and_an_explicit_no_result_have_different_messages(): void
+    {
+        $this->fakeSearch([self::API => Http::sequence()
+            ->push($this->responseFixture('Here are the schemes, but their details are missing.'))
+            ->push($this->responseFixture('NONE'))]);
+
+        $this->actingAs($this->owner('owner'))->post('/schemes/search')->assertOk()
+            ->assertSee('The subsidy search is unavailable right now.')
+            ->assertDontSee('The search found no subsidies');
+        $this->post('/schemes/search')->assertOk()
+            ->assertSee('The search found no subsidies with a supporting official source')
+            ->assertDontSee('The subsidy search is unavailable right now.');
+    }
+
+    public function test_empty_provider_content_shows_a_safe_failure(): void
+    {
+        $this->fakeSearch([self::API => Http::response($this->responseFixture('   '))]);
+
+        $this->actingAs($this->owner('owner'))->post('/schemes/search')->assertOk()
+            ->assertSee('The subsidy search is unavailable right now.')->assertDontSee('Potential match');
+        Http::assertSentCount(1);
+    }
+
+    public function test_missing_profile_cannot_be_replaced_with_another_owners_profile(): void
+    {
+        Http::fake();
+        $other = $this->owner('other');
+        $this->actingAs($this->owner('unprofiled', null))->get('/schemes')->assertOk()
+            ->assertSee('Set up your business profile')->assertDontSee('Search government subsidies');
+        $this->post('/schemes/search', ['profile_id' => $other->businessProfile->id])->assertOk()
+            ->assertSee('Set up your business profile');
+        Http::assertNothingSent();
+    }
+
+    public function test_provider_error_shows_a_safe_failure_and_keeps_the_button(): void
+    {
+        $this->fakeSearch([self::API => Http::response(['error' => 'Private provider message'], 503)]);
+
+        $this->actingAs($this->owner('owner'))->post('/schemes/search')->assertOk()
+            ->assertSee('The subsidy search is unavailable right now.')
+            ->assertSee('Search government subsidies')->assertDontSee('Private provider message');
+        Http::assertSentCount(1);
+    }
+
+    public function test_quota_failure_explains_what_the_administrator_can_check(): void
+    {
+        $this->fakeSearch([self::API => Http::response(['error' => 'Private provider message'], 429)]);
+
+        $this->actingAs($this->owner('owner'))->post('/schemes/search')->assertOk()
+            ->assertSee('Groq reached a rate or quota limit')
+            ->assertSee('usage and billing limits')
+            ->assertSee('Search government subsidies')->assertDontSee('Private provider message');
+        Http::assertSentCount(1);
+    }
+
+    public function test_search_reuses_verified_results_and_original_time_until_24_hours_have_passed(): void
+    {
+        $this->fakeSearch([
+            self::API => Http::response($this->responseFixture(self::ZED)),
+            self::OFFICIAL => Http::response('<p>ZED subsidises certification costs for manufacturing MSMEs.</p>', 200, ['Content-Type' => 'text/html']),
+        ]);
+
+        $this->travelTo(Carbon::parse('2026-11-23 04:30:00 UTC'));
+        $this->actingAs($this->owner('owner'))->post('/schemes/search')->assertOk()
+            ->assertSee('Last searched')->assertSee('23 Nov 2026, 10:00 IST');
+
+        $this->travel(1439)->minutes();
+        $this->post('/schemes/search')->assertOk()
+            ->assertSee('23 Nov 2026, 10:00 IST')->assertSee(self::OFFICIAL);
+        Http::assertSentCount(2);
+
+        $this->travel(1)->minute();
+        $this->post('/schemes/search')->assertOk()->assertSee('24 Nov 2026, 10:00 IST');
+        Http::assertSentCount(4);
+    }
+
+    public function test_changing_matching_fields_or_profile_id_triggers_a_fresh_search(): void
+    {
+        $this->fakeSearch([
+            self::API => Http::response($this->responseFixture(self::ZED)),
+            self::OFFICIAL => Http::response('<p>ZED subsidises certification costs for manufacturing MSMEs.</p>', 200, ['Content-Type' => 'text/html']),
+        ]);
+
+        $owner = $this->owner('owner');
+        $this->actingAs($owner)->post('/schemes/search')->assertOk();
+        $this->put('/profile', [
+            'business_name' => 'Renamed business',
+            'state' => 'Maharashtra',
+            'sector' => 'Manufacturing',
+            'udyam_status' => 'Unsure',
+        ])->assertRedirect();
+        $this->post('/schemes/search')->assertOk();
+        Http::assertSent(fn (Request $request) => $request->url() === self::API
+            && json_decode($request['messages'][1]['content'], true)['udyam_status'] === 'Unknown');
+        Http::assertSentCount(4);
+
+        $this->actingAs($this->owner('other', ['udyam_status' => 'Unsure']))->post('/schemes/search')->assertOk();
+        Http::assertSentCount(6);
+    }
+
+    public function test_failed_and_empty_searches_leave_the_cache_empty(): void
+    {
+        $this->fakeSearch([self::API => Http::sequence()
+            ->push(['error' => 'Private provider message'], 503)
+            ->push(['error' => 'Rate limit'], 429)
+            ->pushFailedConnection()
+            ->push($this->responseFixture('NONE'))]);
+
+        $owner = $this->owner('owner');
+        $profile = $owner->businessProfile;
+        $key = 'subsidy-search:'.$profile->id.':'.hash('sha256', json_encode([
+            'state' => 'Maharashtra',
+            'sector' => 'Manufacturing',
+            'udyam_status' => 'Registered',
+        ], JSON_THROW_ON_ERROR));
+
+        $this->actingAs($owner);
+        foreach ([
+            'The subsidy search is unavailable right now.',
+            'Groq reached a rate or quota limit',
+            'The subsidy search is unavailable right now.',
+            'The search found no subsidies with a supporting official source',
+        ] as $message) {
+            $this->post('/schemes/search')->assertOk()->assertSee($message)->assertDontSee('Last searched');
+            $this->assertNull(Cache::get($key));
+        }
+    }
+
+    private function fakeSearch(array $responses): void
+    {
+        config([
+            'services.groq.key' => 'fake-key',
+        ]);
+        Http::preventStrayRequests();
+        Http::fake($responses);
+    }
+
+    private function responseFixture(string $text): array
+    {
+        return ['choices' => [['message' => ['content' => $text]]]];
+    }
+
+    private function owner(string $name, ?array $profile = []): User
+    {
+        $user = User::create(['name' => $name, 'email' => "$name@example.test", 'password' => 'unused-test-password']);
+
+        if ($profile !== null) {
+            $user->businessProfile()->create($profile + [
+                'business_name' => 'Private business',
+                'state' => 'Maharashtra',
+                'sector' => 'Manufacturing',
+                'udyam_status' => 'Registered',
+            ]);
+        }
+
+        return $user;
+    }
+}

@@ -1,0 +1,9 @@
+const sampleButton = document.querySelector('#load-sample');
+const amountInputs = document.querySelectorAll('#cash-flow-form input[data-sample]');
+
+if (sampleButton) sampleButton.hidden = false;
+sampleButton?.addEventListener('click', () => {
+    for (const input of amountInputs) {
+        input.value = input.dataset.sample;
+    }
+});
