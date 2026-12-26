@@ -31,5 +31,5 @@
         @endforeach
 
         <button type="submit" class="primary">Save {{ strtolower($type->label()) }}</button>
-    </form>
+    </form> 
 </x-layout>
