@@ -31,6 +31,9 @@ services:
     container_name: msme_db
     restart: unless-stopped
 
+    ports:
+      - "127.0.0.1:3307:3306"
+
     environment:
       MYSQL_DATABASE: ${DB_DATABASE}
       MYSQL_USER: ${DB_USERNAME}
