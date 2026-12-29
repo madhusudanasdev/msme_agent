@@ -83,3 +83,11 @@ Route::middleware(['auth', 'can:access-business-area'])->group(function () {
         Route::post('/analyze', [MonthlyCashFlowController::class, 'analyze'])->name('months.analyze');
     });
 });
+
+Route::get('/deployment-test', function () {
+    return response()->json([
+        'status' => 'success',
+        'message' => 'Automatic CI/CD deployment is working',
+        'version' => '1.0.1'
+    ]);
+});
